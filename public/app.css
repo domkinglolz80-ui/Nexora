@@ -2635,3 +2635,224 @@ button, a, input, textarea, select, label, .nav-item, .msg { touch-action: manip
   /* The glow of online dots repaints every frame; the ring around them is enough. */
   .dot.online { animation: none; }
 }
+
+/* =========================================================================
+   V0.13.0 — Winter Edition 2026: avatar accessories
+   Free ones for everyone, the Winter-Laden (snowflakes) and the Adventskalender.
+   They stay in app.css so they keep working after the winter look is gone.
+   ========================================================================= */
+.acc-lichterkette, .acc-eiskrone, .acc-polarlicht, .acc-weihnachtsstern, .acc-schal, .acc-ohrenschuetzer, .acc-schneekugel { inset: 0; }
+.acc-eiskrone > *, .acc-polarlicht > *, .acc-weihnachtsstern > *, .acc-schal > *, .acc-ohrenschuetzer > *, .acc-schneekugel > * { position: absolute; display: block; }
+
+/* Santa hat: sits crooked on top, the pom-pom swings */
+.acc-weihnachtsmuetze { width: calc(var(--s) * 0.98); height: calc(var(--s) * 0.82); left: calc(var(--s) * -0.04); top: calc(var(--s) * -0.5); transform-origin: 40% 90%; animation: wt-hat 3.2s ease-in-out infinite; }
+.acc-weihnachtsmuetze .cap { fill: #d62839; }
+.acc-weihnachtsmuetze .fold { fill: none; stroke: #9b1424; stroke-width: 1.2; }
+.acc-weihnachtsmuetze .brim, .acc-weihnachtsmuetze .pom { fill: #fbfbff; }
+.acc-weihnachtsmuetze .pom { transform-box: fill-box; transform-origin: -60% 0; animation: wt-pom 1.6s ease-in-out infinite alternate; }
+.acc-weihnachtsmuetze svg { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45)); }
+@keyframes wt-hat { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-6deg) translateY(-3%); } }
+@keyframes wt-pom { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+
+/* antlers: little bells jingle at the tips */
+.acc-rentier { width: calc(var(--s) * 1.3); height: calc(var(--s) * 0.62); left: 50%; top: calc(var(--s) * -0.46); margin-left: calc(var(--s) * -0.65); }
+.acc-rentier .antler { fill: none; stroke: #8a5a2b; stroke-width: 3.2; stroke-linecap: round; }
+.acc-rentier svg { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+.acc-rentier .bell { fill: #ffd34d; stroke: #b8860b; stroke-width: 0.8; transform-box: fill-box; transform-origin: 50% -60%; animation: wt-jingle 0.9s ease-in-out infinite alternate; }
+.acc-rentier .b2 { animation-delay: -0.45s; }
+@keyframes wt-jingle { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+
+/* bobble hat: knitted, the bobble bounces */
+.acc-bommelmuetze { width: calc(var(--s) * 0.98); height: calc(var(--s) * 0.8); left: 50%; top: calc(var(--s) * -0.5); margin-left: calc(var(--s) * -0.49); }
+.acc-bommelmuetze .knit { fill: #2f7de1; }
+.acc-bommelmuetze .stripe { fill: #fbfbff; }
+.acc-bommelmuetze .cuff { fill: #1d5fb8; }
+.acc-bommelmuetze .rib { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.2; fill: none; }
+.acc-bommelmuetze .pom circle { fill: #fbfbff; }
+.acc-bommelmuetze .fluff { stroke: #cfe3ff; stroke-width: 1; fill: none; }
+.acc-bommelmuetze .pom { transform-box: fill-box; transform-origin: 50% 100%; animation: wt-bobble 0.8s ease-in-out infinite alternate; }
+.acc-bommelmuetze svg { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45)); }
+@keyframes wt-bobble { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-14%) scale(0.94, 1.06); } }
+
+/* little snowman: hops next to the avatar */
+.acc-schneemann { width: calc(var(--s) * 0.42); height: calc(var(--s) * 0.62); right: calc(var(--s) * -0.24); bottom: calc(var(--s) * -0.08); transform-origin: 50% 100%; animation: acc-hop 1.3s ease-in-out infinite; }
+.acc-schneemann .snow { fill: #f6fbff; stroke: #bcd7ee; stroke-width: 0.8; }
+.acc-schneemann .hat { fill: #1a1d29; }
+.acc-schneemann .band { fill: #d62839; }
+.acc-schneemann .coal { fill: #1a1d29; }
+.acc-schneemann .carrot { fill: #ff8a1c; }
+.acc-schneemann .scarf { stroke: #d62839; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.acc-schneemann svg { filter: drop-shadow(0 0 4px rgba(190, 230, 255, 0.7)); }
+
+/* 30 · earmuffs: fluffy, now and then a snowflake lands on them */
+.avatar .acc-ohrenschuetzer svg { width: calc(var(--s) * 1.2); height: calc(var(--s) * 0.74); left: calc(var(--s) * -0.1); top: calc(var(--s) * -0.1); }
+.acc-ohrenschuetzer .band { fill: none; stroke: #e7e9f5; stroke-width: 3; stroke-linecap: round; }
+.acc-ohrenschuetzer .muff { fill: #ff8fb1; }
+.acc-ohrenschuetzer .inner { fill: #ffd0df; }
+.acc-ohrenschuetzer svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.acc-ohrenschuetzer .flake { font: 400 calc(var(--s) * 0.22)/1 var(--font); color: #e6f6ff; text-shadow: 0 0 4px #7fd0ff; opacity: 0; animation: wt-land 3.4s ease-in infinite; }
+.acc-ohrenschuetzer .f1 { left: calc(var(--s) * -0.08); top: calc(var(--s) * 0.08); }
+.acc-ohrenschuetzer .f2 { right: calc(var(--s) * -0.08); top: calc(var(--s) * 0.1); animation-delay: 1.7s; }
+@keyframes wt-land { 0% { opacity: 0; transform: translateY(calc(var(--s) * -0.5)) rotate(0); } 30% { opacity: 1; } 60% { opacity: 1; transform: translateY(0) rotate(90deg); } 100% { opacity: 0; transform: translateY(0) rotate(120deg) scale(0.6); } }
+
+/* 60 · scarf: wrapped around the bottom, the loose end flutters */
+.avatar .acc-schal .wrap { width: calc(var(--s) * 1.1); height: calc(var(--s) * 0.34); left: calc(var(--s) * -0.05); bottom: calc(var(--s) * -0.1); }
+.avatar .acc-schal .tail { width: calc(var(--s) * 0.22); height: calc(var(--s) * 0.44); right: calc(var(--s) * 0.12); bottom: calc(var(--s) * -0.48); transform-origin: 50% 0; animation: wt-flutter 1.4s ease-in-out infinite alternate; }
+.acc-schal .wool { fill: #c1121f; }
+.acc-schal .stripe { stroke: #ffd166; stroke-width: 2.4; fill: none; }
+.acc-schal .fringe { stroke: #c1121f; stroke-width: 1.4; stroke-linecap: round; fill: none; }
+.acc-schal svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+@keyframes wt-flutter { from { transform: rotate(-6deg) skewX(-4deg); } to { transform: rotate(14deg) skewX(6deg); } }
+
+/* 120 · fairy lights: a ring of bulbs that blink one after another */
+.acc-lichterkette svg { position: absolute; inset: 0; }
+.acc-lichterkette .wire { fill: none; stroke: #1f3b2a; stroke-width: 1.6; }
+.acc-lichterkette .bulb { animation: wt-blink 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.16s); }
+.acc-lichterkette .c0 { fill: #ff3d57; filter: drop-shadow(0 0 3px #ff3d57); }
+.acc-lichterkette .c1 { fill: #ffd34d; filter: drop-shadow(0 0 3px #ffd34d); }
+.acc-lichterkette .c2 { fill: #3ddc84; filter: drop-shadow(0 0 3px #3ddc84); }
+.acc-lichterkette .c3 { fill: #4fb3ff; filter: drop-shadow(0 0 3px #4fb3ff); }
+.acc-lichterkette .c4 { fill: #ff8fe0; filter: drop-shadow(0 0 3px #ff8fe0); }
+@keyframes wt-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* 200 · ice crown: glassy, frost around the avatar, shards float up */
+.acc-eiskrone { box-shadow: 0 0 calc(var(--s) * 0.2) rgba(150, 220, 255, 0.55); border-radius: 38%; }
+.acc-eiskrone .frost { inset: calc(var(--s) * -0.08); border-radius: 40%; border: calc(var(--s) * 0.03 + 1px) solid rgba(200, 240, 255, 0.55); box-shadow: inset 0 0 calc(var(--s) * 0.16) rgba(170, 230, 255, 0.55); animation: wt-frost 2.6s ease-in-out infinite alternate; }
+.avatar .acc-eiskrone .crown { width: calc(var(--s) * 0.82); height: calc(var(--s) * 0.52); left: 50%; top: calc(var(--s) * -0.42); margin-left: calc(var(--s) * -0.41); animation: bm-moon 3.4s ease-in-out infinite; filter: drop-shadow(0 0 calc(var(--s) * 0.08) rgba(150, 220, 255, 0.95)); }
+.acc-eiskrone .ice { fill: rgba(190, 235, 255, 0.9); stroke: #e9fbff; stroke-width: 0.9; stroke-linejoin: round; }
+.acc-eiskrone .shine { stroke: #ffffff; stroke-width: 1.2; stroke-linecap: round; fill: none; opacity: 0.8; }
+.acc-eiskrone .gem { fill: #4fb3ff; }
+.acc-eiskrone .shard { width: calc(var(--s) * 0.09 + 1px); height: calc(var(--s) * 0.16 + 1px); bottom: 0; background: linear-gradient(180deg, #ffffff, #8fd8ff); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); opacity: 0; animation: ex-ember 2.6s ease-out infinite; }
+.acc-eiskrone .s1 { left: 8%; }
+.acc-eiskrone .s2 { left: 50%; animation-delay: 0.9s; }
+.acc-eiskrone .s3 { left: 86%; animation-delay: 1.7s; }
+@keyframes wt-frost { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* 365 · Polarlicht-Herrscher: a dancing aurora, snow flurries, a turning ring */
+.acc-polarlicht { box-shadow: 0 0 calc(var(--s) * 0.28) rgba(46, 255, 196, 0.55); border-radius: 38%; }
+.acc-polarlicht .aurora { inset: calc(var(--s) * -0.36); border-radius: 50%; background: conic-gradient(from 0deg, rgba(46, 255, 196, 0.55), rgba(79, 179, 255, 0.1), rgba(180, 110, 255, 0.5), rgba(46, 255, 196, 0.05), rgba(46, 255, 196, 0.55)); -webkit-mask: radial-gradient(closest-side, transparent 52%, #000 64%, transparent 100%); mask: radial-gradient(closest-side, transparent 52%, #000 64%, transparent 100%); animation: ex-spin 7s linear infinite; }
+.acc-polarlicht .ring, .acc-weihnachtsstern .ring {
+  inset: calc(var(--s) * -0.11); border-radius: 38%; overflow: hidden; padding: calc(var(--s) * 0.05 + 1.5px);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.acc-polarlicht .ring::before, .acc-weihnachtsstern .ring::before { content: ''; position: absolute; inset: -30%; animation: ex-spin 3s linear infinite; }
+.acc-polarlicht .ring::before { background: conic-gradient(#2effc4, transparent 22%, #4fb3ff 40%, transparent 58%, #b46eff 76%, transparent 90%, #2effc4); }
+.acc-polarlicht .pf { width: calc(var(--s) * 0.06 + 1.5px); height: calc(var(--s) * 0.06 + 1.5px); top: calc(var(--s) * -0.3); border-radius: 50%; background: #f2fbff; box-shadow: 0 0 4px #bfe9ff; opacity: 0; animation: wt-fall 3s linear infinite; }
+.acc-polarlicht .p1 { left: -6%; }
+.acc-polarlicht .p2 { left: 22%; animation-delay: 0.6s; }
+.acc-polarlicht .p3 { left: 50%; animation-delay: 1.2s; }
+.acc-polarlicht .p4 { left: 78%; animation-delay: 1.8s; }
+.acc-polarlicht .p5 { left: 104%; animation-delay: 2.4s; }
+.avatar .acc-polarlicht .star { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.3); right: calc(var(--s) * -0.18); top: calc(var(--s) * -0.2); fill: #e6fff8; filter: drop-shadow(0 0 5px #2effc4); animation: wt-twinkle 1.8s ease-in-out infinite alternate; }
+@keyframes wt-fall { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--s) * 0.12), calc(var(--s) * 1.5)); } }
+@keyframes wt-twinkle { from { opacity: 0.55; transform: scale(0.8) rotate(0deg); } to { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+
+/* Advent · day 6: candy cane leaning on the corner, glints run over it */
+.acc-zuckerstange { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.66); right: calc(var(--s) * -0.16); top: calc(var(--s) * -0.14); transform: rotate(14deg); transform-origin: 50% 100%; animation: wt-cane 3s ease-in-out infinite; }
+.acc-zuckerstange .cane { fill: none; stroke: #fbfbff; stroke-width: 5; stroke-linecap: round; }
+.acc-zuckerstange .stripes { fill: none; stroke: #e3263b; stroke-width: 5; stroke-linecap: butt; stroke-dasharray: 3 3.4; }
+.acc-zuckerstange svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.acc-zuckerstange .glint { position: absolute; width: calc(var(--s) * 0.08 + 1px); height: calc(var(--s) * 0.08 + 1px); background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: wt-glint 2.4s ease-in-out infinite; }
+.acc-zuckerstange .g1 { left: 70%; top: 4%; }
+.acc-zuckerstange .g2 { left: 10%; top: 60%; animation-delay: 1.2s; }
+@keyframes wt-cane { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(6deg); } }
+@keyframes wt-glint { 0%, 100% { opacity: 0; transform: scale(0.4); } 40%, 60% { opacity: 1; transform: scale(1.2); } }
+
+/* Advent · day 12: a gingerbread man waves */
+.acc-lebkuchen { width: calc(var(--s) * 0.46); height: calc(var(--s) * 0.54); left: calc(var(--s) * -0.26); bottom: calc(var(--s) * -0.08); animation: acc-hop 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.acc-lebkuchen .cookie, .acc-lebkuchen .cookie-arm { fill: #b86b2f; }
+.acc-lebkuchen .arm { transform-box: fill-box; transform-origin: 0 20%; animation: wt-wave 0.6s ease-in-out infinite alternate; }
+.acc-lebkuchen .icing { fill: none; stroke: #fff6ea; stroke-width: 1.1; stroke-linecap: round; }
+.acc-lebkuchen .eye { fill: #3a1d08; }
+.acc-lebkuchen .button { fill: #e3263b; }
+.acc-lebkuchen svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+@keyframes wt-wave { from { transform: rotate(10deg); } to { transform: rotate(-30deg); } }
+
+/* Advent · day 18: a snow globe with its own little flurry */
+.acc-schneekugel .globe { width: calc(var(--s) * 0.46); height: calc(var(--s) * 0.46); right: calc(var(--s) * -0.24); top: calc(var(--s) * -0.28); border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(140, 205, 255, 0.28) 40%, rgba(20, 60, 120, 0.55)); border: 1px solid rgba(220, 245, 255, 0.8); box-shadow: 0 0 calc(var(--s) * 0.12) rgba(150, 215, 255, 0.7); animation: bm-moon 3s ease-in-out infinite; }
+.acc-schneekugel .tree { position: absolute; width: 60%; height: 60%; left: 20%; bottom: 4%; fill: #2e8b57; }
+.acc-schneekugel .sf { position: absolute; width: 9%; height: 9%; border-radius: 50%; background: #fff; top: -10%; animation: wt-globe 2.2s linear infinite; }
+.acc-schneekugel .s1 { left: 18%; }
+.acc-schneekugel .s2 { left: 42%; animation-delay: 0.55s; }
+.acc-schneekugel .s3 { left: 64%; animation-delay: 1.1s; }
+.acc-schneekugel .s4 { left: 80%; animation-delay: 1.65s; }
+.avatar .acc-schneekugel .base { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.1); right: calc(var(--s) * -0.16); top: calc(var(--s) * 0.16); fill: #8a5a2b; animation: bm-moon 3s ease-in-out infinite; }
+@keyframes wt-globe { from { transform: translate(0, 0); } to { transform: translate(6px, calc(var(--s) * 0.52)); } }
+
+/* Advent · day 24: Weihnachtsstern – a golden star above, golden ring, warm glow */
+.acc-weihnachtsstern { box-shadow: 0 0 calc(var(--s) * 0.28) rgba(255, 211, 77, 0.6); border-radius: 38%; }
+.acc-weihnachtsstern .aura { inset: calc(var(--s) * -0.3); border-radius: 50%; background: radial-gradient(closest-side, transparent 52%, rgba(255, 211, 77, 0.4) 68%, transparent); animation: bm-pulse 2s ease-in-out infinite alternate; }
+.acc-weihnachtsstern .ring::before { background: conic-gradient(#fff4c2, #ffd34d, #b8860b, #ffe9a0, #ffd34d, #fff4c2); }
+.acc-weihnachtsstern .rays { width: calc(var(--s) * 0.9); height: calc(var(--s) * 0.9); left: 50%; top: calc(var(--s) * -0.68); margin-left: calc(var(--s) * -0.45); border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 230, 140, 0.55) 0 6deg, transparent 6deg 30deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 100%); mask: radial-gradient(closest-side, #000 20%, transparent 100%); animation: ex-spin 12s linear infinite; }
+.avatar .acc-weihnachtsstern .star { width: calc(var(--s) * 0.5); height: calc(var(--s) * 0.5); left: 50%; top: calc(var(--s) * -0.48); margin-left: calc(var(--s) * -0.25); animation: bm-moon 2.6s ease-in-out infinite; filter: drop-shadow(0 0 calc(var(--s) * 0.08) rgba(255, 211, 77, 0.95)); }
+.acc-weihnachtsstern .gold { fill: #ffd34d; stroke: #b8860b; stroke-width: 1; stroke-linejoin: round; }
+.acc-weihnachtsstern .glow { fill: #fff6cc; animation: wt-frost 1.2s ease-in-out infinite alternate; }
+.acc-weihnachtsstern .tw { width: calc(var(--s) * 0.1 + 1px); height: calc(var(--s) * 0.1 + 1px); background: #fff4c2; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: wt-glint 2.2s ease-in-out infinite; }
+.acc-weihnachtsstern .t1 { left: -16%; top: 8%; }
+.acc-weihnachtsstern .t2 { right: -16%; top: 30%; animation-delay: 0.55s; }
+.acc-weihnachtsstern .t3 { left: -10%; bottom: 0; animation-delay: 1.1s; }
+.acc-weihnachtsstern .t4 { right: -8%; bottom: -8%; animation-delay: 1.65s; }
+
+/* tiny avatars (chat replies, lists): only the main piece */
+.avatar.tiny .acc-ohrenschuetzer .flake, .avatar.tiny .acc-schal .tail, .avatar.tiny .acc-eiskrone .shard, .avatar.tiny .acc-polarlicht .pf,
+.avatar.tiny .acc-polarlicht .star, .avatar.tiny .acc-zuckerstange .glint, .avatar.tiny .acc-weihnachtsstern .tw, .avatar.tiny .acc-weihnachtsstern .rays { display: none; }
+
+/* the picker: winter and calendar pieces get their own colors */
+.acc-opt.winter { border-color: rgba(127, 208, 255, 0.55); background: linear-gradient(160deg, rgba(79, 179, 255, 0.18), rgba(46, 255, 196, 0.08) 60%, rgba(0, 0, 0, 0.3)); }
+.acc-opt.winter .ex-tag { color: #bfe9ff; }
+.acc-opt.advent { border-color: rgba(255, 211, 77, 0.6); background: linear-gradient(160deg, rgba(214, 40, 57, 0.2), rgba(255, 211, 77, 0.12) 60%, rgba(0, 0, 0, 0.3)); }
+.acc-opt.advent .ex-tag { color: #ffe08a; }
+
+/* names, profile cards and banners of the two winter showpieces */
+.msg-author.ex-polarlicht {
+  background: linear-gradient(90deg, #2effc4, #4fb3ff, #b46eff, #4fb3ff, #2effc4) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800;
+  filter: drop-shadow(0 0 6px rgba(46, 255, 196, 0.55)); animation: wt-name 6s linear infinite;
+}
+.member.ex-polarlicht .name, .who.ex-polarlicht .name { color: #a6ffe6; text-shadow: 0 0 10px rgba(46, 255, 196, 0.8); }
+.msg-author.ex-weihnachtsstern, .member.ex-weihnachtsstern .name, .who.ex-weihnachtsstern .name { color: #ffe08a; text-shadow: 0 0 10px rgba(255, 211, 77, 0.85); }
+@keyframes wt-name { to { background-position: 200% 0; } }
+.popover.ex-polarlicht { border-color: rgba(46, 255, 196, 0.55); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 50px -10px rgba(46, 255, 196, 0.5); }
+.popover.ex-polarlicht .profile-banner { background: linear-gradient(180deg, #020611 0%, #08213a 55%, #123a52 100%); }
+.popover.ex-polarlicht h4 { color: #c8fff0; text-shadow: 0 0 12px rgba(46, 255, 196, 0.6); }
+.ex-polarlicht .ex-badge { color: #e6fff8; border: 1px solid rgba(46, 255, 196, 0.6); background: linear-gradient(90deg, rgba(46, 255, 196, 0.2), rgba(79, 179, 255, 0.2), rgba(180, 110, 255, 0.22)); }
+.ex-polarlicht .profile-banner .band { fill: none; stroke-width: 14; stroke-linecap: round; filter: blur(5px); opacity: 0.7; animation: wt-band 5s ease-in-out infinite alternate; }
+.ex-polarlicht .profile-banner .b1 { stroke: #2effc4; }
+.ex-polarlicht .profile-banner .b2 { stroke: #b46eff; opacity: 0.5; animation-delay: -2.5s; }
+.ex-polarlicht .profile-banner .sky, .ex-weihnachtsstern .profile-banner .sky { fill: #fff; animation: ex-glow 1.6s ease-in-out infinite alternate; }
+.ex-polarlicht .profile-banner .mountain { fill: #0a1a2c; }
+.ex-polarlicht .profile-banner .snowcap { fill: #e6f4ff; }
+.ex-polarlicht .profile-banner .ground { fill: #dcebf7; }
+.profile-banner .fall circle { fill: #fff; animation: wt-banner-snow 4s linear infinite; }
+.profile-banner .fall circle:nth-child(2n) { animation-duration: 5.2s; animation-delay: -2s; }
+.profile-banner .fall circle:nth-child(3n) { animation-duration: 6s; animation-delay: -3.4s; }
+@keyframes wt-band { from { transform: translateY(0) scaleY(1); } to { transform: translateY(-6px) scaleY(1.25); } }
+@keyframes wt-banner-snow { from { transform: translate(0, -6px); } to { transform: translate(14px, 110px); } }
+.popover.ex-weihnachtsstern { border-color: rgba(255, 211, 77, 0.6); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 50px -10px rgba(255, 211, 77, 0.55); }
+.popover.ex-weihnachtsstern .profile-banner { background: linear-gradient(180deg, #030716 0%, #0d1f45 60%, #24396b 100%); }
+.popover.ex-weihnachtsstern h4 { color: #ffe9a8; text-shadow: 0 0 12px rgba(255, 211, 77, 0.7); }
+.ex-weihnachtsstern .ex-badge { color: #fff6d6; border: 1px solid rgba(255, 211, 77, 0.75); background: linear-gradient(90deg, rgba(214, 40, 57, 0.35), rgba(255, 211, 77, 0.3), rgba(46, 139, 87, 0.35)); }
+.ex-weihnachtsstern .profile-banner .star-glow { fill: rgba(255, 220, 120, 0.3); filter: blur(8px); animation: bm-pulse 2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.ex-weihnachtsstern .profile-banner .star-big { fill: #ffe08a; filter: drop-shadow(0 0 6px #ffd34d); }
+.ex-weihnachtsstern .profile-banner .hill { fill: #e8f2fb; }
+.ex-weihnachtsstern .profile-banner .house { fill: #3a2418; }
+.ex-weihnachtsstern .profile-banner .roof { fill: none; stroke: #f4f9ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ex-weihnachtsstern .profile-banner .win { fill: #ffd34d; animation: ex-glow 1.4s ease-in-out infinite alternate; }
+.ex-weihnachtsstern .profile-banner .w2 { animation-delay: 0.5s; }
+.ex-weihnachtsstern .profile-banner .w3 { animation-delay: 0.9s; }
+.ex-weihnachtsstern .profile-banner .fir { fill: #1f5a3a; }
+.ex-weihnachtsstern .profile-banner .bulb { animation: wt-blink 1.4s ease-in-out infinite; }
+.ex-weihnachtsstern .profile-banner .l1 { fill: #ff3d57; }
+.ex-weihnachtsstern .profile-banner .l2 { fill: #ffd34d; animation-delay: -0.5s; }
+.ex-weihnachtsstern .profile-banner .l3 { fill: #4fb3ff; animation-delay: -1s; }
+
+/* the snowflake card in the settings and the badge in the profile */
+.snow-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(79, 179, 255, 0.14); border: 1px solid rgba(127, 208, 255, 0.45); color: #d6f0ff; font: 600 12px var(--font); }
+.ghost-stats.snow { border-color: rgba(127, 208, 255, 0.45); background: linear-gradient(135deg, rgba(79, 179, 255, 0.18), rgba(46, 255, 196, 0.07)); }
+.ghost-stats.snow .gs-actions { display: flex; flex-direction: column; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-author.ex-polarlicht { animation: none; }
+}

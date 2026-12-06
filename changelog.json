@@ -1,5 +1,48 @@
 [
   {
+    "version": "V0.13.0 Beta",
+    "date": "2026-12-06",
+    "title": "Winter Edition 2026 mit Adventskalender",
+    "titleEn": "Winter Edition 2026 with an advent calendar",
+    "changes": [
+      {
+        "icon": "🎁",
+        "text": "**Der Nexora-Adventskalender**: Jeden Tag vom 1. bis 24. Dezember ein neues Türchen mit Schneeflocken und kleinen Überraschungen. Verpasste Türchen kannst du bis zum 6. Januar nachholen – einfach auf das Geschenk links in der Leiste tippen",
+        "textEn": "**The Nexora advent calendar**: a new door every day from December 1st to 24th, with snowflakes and little surprises. You can catch up on missed doors until January 6th – just tap the gift on the left in the bar"
+      },
+      {
+        "icon": "⭐",
+        "text": "**Vier Accessoires nur aus dem Kalender**: Zuckerstange (6.), Lebkuchenmann (12.), Schneekugel (18.) und an Heiligabend der goldene **Weihnachtsstern** mit eigenem Profil-Banner",
+        "textEn": "**Four accessories only from the calendar**: candy cane (6th), gingerbread man (12th), snow globe (18th) and on Christmas Eve the golden **Christmas Star** with its own profile banner"
+      },
+      {
+        "icon": "🌌",
+        "text": "**Neuer Winter-Look**: Polarlicht, funkelnde Sterne, verschneite Hügel mit Tannen, eine blinkende Lichterkette und Schneefall im Hintergrund",
+        "textEn": "**New winter look**: northern lights, twinkling stars, snowy hills with pines, blinking fairy lights and falling snow in the background"
+      },
+      {
+        "icon": "❄️",
+        "text": "**Schneeflocken fangen**: Ab und zu schwebt eine Schneeflocke vorbei – antippen und sie gehört dir. Seltene Glitzersterne zählen dreifach, an Heiligabend gibt es besonders viele",
+        "textEn": "**Catch snowflakes**: every now and then a snowflake drifts by – tap it and it's yours. Rare glitter stars count triple, and on Christmas Eve there are especially many"
+      },
+      {
+        "icon": "🛒",
+        "text": "**Der Winter-Laden**: Ohrenschützer, Strickschal, Lichterkette, Eiskrone und als Prunkstück der **Polarlicht-Herrscher** – bezahlt mit Schneeflocken, inklusive Bestenliste",
+        "textEn": "**The Winter Shop**: earmuffs, knitted scarf, fairy lights, ice crown and, as the showpiece, the **Aurora Sovereign** – paid with snowflakes, including a leaderboard"
+      },
+      {
+        "icon": "🎅",
+        "text": "**Vier Winter-Accessoires gratis für alle**: Weihnachtsmütze, Rentiergeweih, Bommelmütze und ein kleiner Schneemann",
+        "textEn": "**Four free winter accessories for everyone**: Santa hat, reindeer antlers, bobble hat and a little snowman"
+      },
+      {
+        "icon": "💬",
+        "text": "Neuer Kanal **#winter** in der Lounge – und wer „Frohe Weihnachten“ schreibt, bekommt ein kleines Schneegestöber",
+        "textEn": "New **#winter** channel in the Lounge – and whoever writes “Merry Christmas” gets a little snow flurry"
+      }
+    ]
+  },
+  {
     "version": "V0.12.0 Beta",
     "date": "2026-10-25",
     "title": "Profilbilder, Banner & flüssiger auf dem iPhone",

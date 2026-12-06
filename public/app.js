@@ -50,10 +50,11 @@ const EMOJIS = ('🎃 👻 🦇 🕷️ 🕸️ 💀 ☠️ 🧛 🧟 🧙 🍬 
   '😀 😂 🤣 😊 😍 🥰 😎 🤩 🥳 😏 😅 😭 😡 🤯 😱 🤔 ' +
   '🫡 🙃 😴 🤤 🤡 👽 🤖 😈 🎮 🎧 🎵 🍕 🍔 🌮 ' +
   '☕ 🍿 🐱 🐶 🦊 🐼 🦄 🌈 ☀️ 🌙 ⭐ ✨ 💎 🏆 ✅ ❌').split(' ');
-const HUB_ICONS = ['', '🎃', '👻', '🦇', '💀', '🔥', '⚡', '🚀', '🎮', '🎧', '🎨', '💻', '📚', '⚽', '🍕', '🌙', '🦊', '👾', '💎', '🏆'];
-// The look the server picked for this page: 'halloween' or (after Halloween) 'normal'.
+const HUB_ICONS = ['', '🎄', '❄️', '⛄', '🎁', '🎃', '👻', '🦇', '💀', '🔥', '⚡', '🚀', '🎮', '🎧', '🎨', '💻', '📚', '⚽', '🍕', '🌙', '🦊', '👾', '💎', '🏆'];
+// The look the server picked for this page: 'halloween', 'winter' (December) or 'normal'.
 const SEASON = document.querySelector('meta[name="nexora-season"]')?.content || 'halloween';
-const QUICK_REACTIONS = SEASON === 'halloween' ? ['🎃', '👻', '😂'] : ['👍', '❤️', '😂'];
+const SEASON_ICON = { halloween: '🎃', winter: '❄️' }[SEASON] || '✨';
+const QUICK_REACTIONS = SEASON === 'halloween' ? ['🎃', '👻', '😂'] : SEASON === 'winter' ? ['❄️', '🎄', '😂'] : ['👍', '❤️', '😂'];
 const ACCENTS = ['#ff7a18', '#ff9f1c', '#ff5e3a', '#ffb347', '#ff6b00', '#f9a03f', '#ff8c42', '#e85d04', '#ffd166', '#ef476f', '#9b5de5', '#7bdc3a', '#c1121f'];
 
 // Animated avatar accessories. The server only stores the id.
@@ -127,6 +128,31 @@ const ACCESSORIES = [
     id: 'katze', name: t('Katzenohren'),
     svg: '<svg viewBox="0 0 48 20"><g class="ear l"><path class="fur" d="M2 20 6 1l13 13z"/><path class="pink" d="m6 16 2-10 6 7z"/></g><g class="ear r"><path class="fur" d="m46 20-4-19-13 13z"/><path class="pink" d="m42 16-2-10-6 7z"/></g></svg>',
   },
+  // Winter Edition 2026: for everyone.
+  {
+    id: 'weihnachtsmuetze', name: t('Weihnachtsmütze'),
+    svg: `<svg viewBox="0 0 48 40"><path class="cap" d="M7 30C9 15 18 4 31 5c7 .5 11 6 12 13-4-4-8-5-12-3 2 5 3 10 2 15z"/>
+      <path class="fold" d="M31 15c4-2 8-1 12 3"/><rect class="brim" x="3" y="27" width="34" height="9" rx="4.5"/><circle class="pom" cx="43" cy="20" r="4.6"/></svg>`,
+  },
+  {
+    id: 'rentier', name: t('Rentiergeweih'),
+    svg: `<svg viewBox="0 0 64 30"><path class="antler l" d="M22 30c-2-8-6-12-12-15m4 4c-4 0-8-3-10-8m10 5c0-5-2-9-6-12m7 9c2-4 2-8 0-12"/>
+      <path class="antler r" d="M42 30c2-8 6-12 12-15m-4 4c4 0 8-3 10-8m-10 5c0-5 2-9 6-12m-7 9c-2-4-2-8 0-12"/>
+      <circle class="bell b1" cx="10" cy="17" r="2.6"/><circle class="bell b2" cx="54" cy="17" r="2.6"/></svg>`,
+  },
+  {
+    id: 'bommelmuetze', name: t('Bommelmütze'),
+    svg: `<svg viewBox="0 0 44 36"><path class="knit" d="M4 30C4 16 12 8 22 8s18 8 18 22z"/><path class="stripe" d="M6.5 21h31l1.2 4H5.3z"/>
+      <path class="rib" d="M10 30v-4M15 30v-4M20 30v-4M25 30v-4M30 30v-4M35 30v-4"/><rect class="cuff" x="2" y="27" width="40" height="8" rx="3"/>
+      <g class="pom"><circle cx="22" cy="6" r="5.5"/><path class="fluff" d="M18 4h2M24 3h2M21 8h2"/></g></svg>`,
+  },
+  {
+    id: 'schneemann', name: t('Kleiner Schneemann'),
+    svg: `<svg viewBox="0 0 30 44"><circle class="snow" cx="15" cy="33" r="10"/><circle class="snow" cx="15" cy="17" r="7.5"/>
+      <rect class="hat" x="9.5" y="2" width="11" height="8" rx="1"/><rect class="hat" x="6.5" y="9" width="17" height="2.4" rx="1.2"/><rect class="band" x="9.5" y="7" width="11" height="2"/>
+      <circle class="coal" cx="12.4" cy="15.6" r="1.1"/><circle class="coal" cx="17.6" cy="15.6" r="1.1"/><path class="carrot" d="M15 18l6 1.6-6 1z"/>
+      <circle class="coal" cx="15" cy="29" r="1.1"/><circle class="coal" cx="15" cy="33.5" r="1.1"/><path class="scarf" d="M8.5 22.5h13M17 22.5l2 6"/></svg>`,
+  },
   // Geister-Laden (V0.4.0): bought with caught ghosts and kept forever. The pricier, the more spectacular.
   {
     id: 'spinnennetz', name: t('Spinnennetz'), desc: t('Ein schimmerndes Netz in der Ecke – samt Bewohnerin'), price: 25, r: 1, tier: 'shop', allowed: bought('spinnennetz'),
@@ -187,6 +213,73 @@ const ACCESSORIES = [
       <ellipse class="red-mist r1" cx="120" cy="96" rx="110" ry="8"/><ellipse class="red-mist r2" cx="250" cy="98" rx="90" ry="7"/>
       <path class="scene-bat b1" d="M0 4C-3 0-8-1-11 1c2 0 3 2 3 3 1-1 3 0 3 1 1-1 3-1 5 0 2-1 4-1 5 0 0-1 2-2 3-1 0-1 1-3 3-3C8-1 3 0 0 4z"/>
       <path class="scene-bat b2" d="M0 4C-3 0-8-1-11 1c2 0 3 2 3 3 1-1 3 0 3 1 1-1 3-1 5 0 2-1 4-1 5 0 0-1 2-2 3-1 0-1 1-3 3-3C8-1 3 0 0 4z"/></svg>`,
+  },
+  // Winter-Laden (V0.13.0): bought with caught snowflakes and kept forever.
+  {
+    id: 'ohrenschuetzer', name: t('Kuschel-Ohrenschützer'), desc: t('Flauschige Ohrenschützer, auf denen Schneeflocken landen'), price: 30, r: 1, tier: 'winter', allowed: bought('ohrenschuetzer'),
+    svg: `<svg viewBox="0 0 56 34"><path class="band" d="M8 22C8 9 17 3 28 3s20 6 20 19"/><circle class="muff" cx="7" cy="25" r="7.5"/><circle class="muff" cx="49" cy="25" r="7.5"/>
+      <circle class="inner" cx="7" cy="25" r="4"/><circle class="inner" cx="49" cy="25" r="4"/></svg>
+      <b class="flake f1">❄</b><b class="flake f2">❄</b>`,
+  },
+  {
+    id: 'schal', name: t('Strickschal'), desc: t('Ein gestreifter Schal, dessen Ende im Winterwind flattert'), price: 60, r: 1, tier: 'winter', allowed: bought('schal'),
+    svg: `<svg class="wrap" viewBox="0 0 60 18" preserveAspectRatio="none"><path class="wool" d="M0 4q30 10 60 0v10Q30 24 0 14z"/><path class="stripe" d="M10 7.5v10M22 9.5v10M34 9.5v10M46 8v10"/></svg>
+      <svg class="tail" viewBox="0 0 16 30"><path class="wool" d="M2 0h11l1 24H3z"/><path class="stripe" d="M2.3 8h11M2.6 16h11"/><path class="fringe" d="M4 24v5M7 24v5M10 24v5M13 24v5"/></svg>`,
+  },
+  {
+    id: 'lichterkette', name: t('Lichterkette'), desc: t('Bunte Lämpchen kreisen um dein Profilbild und blinken im Takt'), price: 120, r: 2, tier: 'winter', allowed: bought('lichterkette'),
+    svg: `<svg viewBox="0 0 100 100"><circle class="wire" cx="50" cy="50" r="56"/>${Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * Math.PI * 2;
+      return `<circle class="bulb c${i % 5}" style="--i:${i}" cx="${(50 + Math.cos(a) * 56).toFixed(1)}" cy="${(50 + Math.sin(a) * 56).toFixed(1)}" r="6"/>`;
+    }).join('')}</svg>`,
+  },
+  {
+    id: 'eiskrone', name: t('Eiskrone'), desc: t('Eine Krone aus klirrendem Eis, um die glitzernde Splitter schweben'), price: 200, r: 3, tier: 'winter', allowed: bought('eiskrone'),
+    svg: `<span class="frost"></span><svg class="crown" viewBox="0 0 48 30"><path class="ice" d="M4 26 6 10l7 8 5-16 6 13 6-13 5 16 7-8 2 16z"/>
+      <path class="shine" d="M18 6l-3 10M30 6l3 10"/><rect class="ice" x="4" y="23" width="40" height="6" rx="2"/><circle class="gem" cx="24" cy="26" r="2"/></svg>
+      <i class="shard s1"></i><i class="shard s2"></i><i class="shard s3"></i>`,
+  },
+  {
+    id: 'polarlicht', name: t('Polarlicht-Herrscher'), desc: t('Das Prunkstück: ein tanzendes Nordlicht um dich, Schneegestöber, ein leuchtender Name und ein eigenes Profilbild-Banner'), price: 365, r: 4, tier: 'winter', allowed: bought('polarlicht'), badge: t('🌌 Polarlicht-Herrscher'),
+    svg: `<span class="aurora"></span><span class="ring"></span><i class="pf p1"></i><i class="pf p2"></i><i class="pf p3"></i><i class="pf p4"></i><i class="pf p5"></i>
+      <svg class="star" viewBox="0 0 20 20"><path d="M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/></svg>`,
+    scene: `<svg viewBox="0 0 300 104" preserveAspectRatio="xMidYMid slice">
+      <path class="band b1" d="M-10 40C40 10 90 50 150 22s110 10 160-12"/><path class="band b2" d="M-10 54C50 26 100 60 160 36s100 6 150-16"/>
+      <g class="sky"><circle cx="24" cy="12" r="1"/><circle cx="80" cy="8" r=".8"/><circle cx="132" cy="14" r="1.1"/><circle cx="210" cy="9" r=".9"/><circle cx="270" cy="18" r="1"/><circle cx="246" cy="44" r=".7"/><circle cx="40" cy="48" r=".8"/></g>
+      <path class="mountain" d="M0 86 40 50l22 20 30-38 34 42 22-18 36 34 30-30 34 26 26-22 26 22v20H0z"/><path class="snowcap" d="M92 32l-12 15 6-2 6 5 5-6 5 4zM186 58l-9 9 5-1 4 3 3-4 5 2zM40 50l-8 8 5-1 3 3 4-4 3 1z"/>
+      <path class="ground" d="M0 92q75-8 150-2t150-4v18H0z"/>
+      <g class="fall"><circle cx="30" cy="0" r="1.4"/><circle cx="90" cy="0" r="1"/><circle cx="150" cy="0" r="1.3"/><circle cx="210" cy="0" r="1"/><circle cx="270" cy="0" r="1.5"/></g></svg>`,
+  },
+  // Adventskalender (V0.13.0): found behind the doors on December 6th, 12th, 18th and 24th.
+  {
+    id: 'zuckerstange', name: t('Zuckerstange'), desc: t('Türchen 6 – zum Nikolaus'), tier: 'advent', allowed: bought('zuckerstange'),
+    svg: `<svg viewBox="0 0 20 44"><path class="cane" d="M6 42V12a6 6 0 0 1 12 0v2"/><path class="stripes" d="M6 42V12a6 6 0 0 1 12 0v2"/></svg><i class="glint g1"></i><i class="glint g2"></i>`,
+  },
+  {
+    id: 'lebkuchen', name: t('Lebkuchenmann'), desc: t('Türchen 12 – frisch aus dem Ofen'), tier: 'advent', allowed: bought('lebkuchen'),
+    svg: `<svg viewBox="0 0 34 40"><g class="cookie"><circle cx="17" cy="8" r="7"/><path d="M10 15h14v7l3 16h-6l-4-8-4 8H5l3-16-5 3-2-4z"/></g>
+      <g class="arm"><path class="cookie-arm" d="M24 15l7 6-2 4-5-3z"/></g>
+      <path class="icing" d="M5 21l4-1.5M29 21l-4-1.5M12 35l2-1.2M22 35l-2-1.2M13 10.8c2 1.6 6 1.6 8 0"/><circle class="eye" cx="14.5" cy="7" r="1"/><circle class="eye" cx="19.5" cy="7" r="1"/>
+      <circle class="button" cx="17" cy="19" r="1.3"/><circle class="button" cx="17" cy="24" r="1.3"/></svg>`,
+  },
+  {
+    id: 'schneekugel', name: t('Schneekugel'), desc: t('Türchen 18 – mit echtem Mini-Schneegestöber'), tier: 'advent', allowed: bought('schneekugel'),
+    svg: `<span class="globe"><i class="sf s1"></i><i class="sf s2"></i><i class="sf s3"></i><i class="sf s4"></i><svg class="tree" viewBox="0 0 20 20"><path d="M10 3l5 8h-3l4 6H4l4-6H5z"/></svg></span><svg class="base" viewBox="0 0 30 10"><path d="M3 0h24l3 10H0z"/></svg>`,
+  },
+  {
+    id: 'weihnachtsstern', name: t('Weihnachtsstern'), desc: t('Türchen 24 – das Geschenk zu Heiligabend'), tier: 'advent', allowed: bought('weihnachtsstern'), badge: t('⭐ Weihnachtsstern'),
+    svg: `<span class="aura"></span><span class="ring"></span><span class="rays"></span>
+      <svg class="star" viewBox="0 0 40 40"><path class="gold" d="M20 1l5.6 12.6L39 15l-10 9.4L31.8 38 20 31.2 8.2 38 11 24.4 1 15l13.4-1.4z"/><path class="glow" d="M20 8l3 7 7.4.8-5.5 5 1.6 7.3L20 24.4l-6.5 3.7 1.6-7.3-5.5-5 7.4-.8z"/></svg>
+      <i class="tw t1"></i><i class="tw t2"></i><i class="tw t3"></i><i class="tw t4"></i>`,
+    scene: `<svg viewBox="0 0 300 104" preserveAspectRatio="xMidYMid slice">
+      <circle class="star-glow" cx="150" cy="22" r="26"/><path class="star-big" d="M150 8l3.5 9.5L163 21l-9.5 3.5L150 34l-3.5-9.5L137 21l9.5-3.5z"/>
+      <g class="sky"><circle cx="30" cy="16" r="1"/><circle cx="70" cy="34" r=".8"/><circle cx="110" cy="10" r="1"/><circle cx="196" cy="14" r="1.1"/><circle cx="240" cy="30" r=".9"/><circle cx="282" cy="12" r="1"/></g>
+      <path class="hill" d="M0 80q80-18 160-8t140-6v38H0z"/>
+      <path class="house" d="M40 82V66l12-10 12 10v16zM214 80V62l14-12 14 12v18zM250 84V72l9-8 9 8v12z"/><path class="roof" d="M37 67l15-13 15 13M211 63l17-15 17 15M247 73l12-11 12 11"/>
+      <rect class="win" x="48" y="70" width="5" height="5"/><rect class="win w2" x="222" y="66" width="6" height="6"/><rect class="win w3" x="256" y="74" width="5" height="4"/>
+      <path class="fir" d="M120 84l-9-14h5l-7-11h5l-6-10h24l-6 10h5l-7 11h5l-9 14z" transform="translate(-3 0)"/><path class="fir" d="M170 86l-7-11h4l-6-9h4l-5-8h20l-5 8h4l-6 9h4l-7 11z"/>
+      <circle class="bulb l1" cx="113" cy="66" r="1.4"/><circle class="bulb l2" cx="123" cy="58" r="1.4"/><circle class="bulb l3" cx="128" cy="72" r="1.4"/><circle class="bulb l1" cx="166" cy="70" r="1.3"/><circle class="bulb l2" cx="178" cy="76" r="1.3"/>
+      <g class="fall"><circle cx="20" cy="0" r="1.2"/><circle cx="80" cy="0" r="1"/><circle cx="140" cy="0" r="1.3"/><circle cx="200" cy="0" r="1"/><circle cx="260" cy="0" r="1.4"/></g></svg>`,
   },
   // Exclusive: the server only lets these accounts wear them.
   {
@@ -348,10 +441,14 @@ if (accVisibility) {
 
 // How spooky a shop accessory is: the more ghosts it costs, the higher.
 const RARITY = { 1: t('Gruselig'), 2: t('Schaurig'), 3: t('Albtraum'), 4: t('Mythisch') };
+// The same for the Winter-Laden (V0.13.0).
+const WINTER_RARITY = { 1: t('Frostig'), 2: t('Funkelnd'), 3: t('Eisig'), 4: t('Mythisch') };
 
 // "Legendär" for one-of-a-kind accessories, "Exklusiv" for the rest of the special ones.
 function tierLabel(acc) {
   if (acc.tier === 'shop') return RARITY[acc.r];
+  if (acc.tier === 'winter') return WINTER_RARITY[acc.r];
+  if (acc.tier === 'advent') return t('Adventskalender');
   if (acc.tier === 'brutal') return t('Brutal Rare');
   if (acc.tier === 'founder') return t('Gründer');
   if (acc.tier === 'official') return t('Offiziell');
@@ -1128,6 +1225,9 @@ function start(token) {
       // More ghosts without catching one: the Nexora team gave some away with /geister.
       const gift = (user.ghosts || 0) - (state.me.ghosts || 0);
       if (gift > 0) toast(t('🎁 Du hast 👻 {n} Geister vom Nexora-Team bekommen!', { n: numberFmt.format(gift) }), 'spooky');
+      // The same for snowflakes (/schneeflocken); catching and the Adventskalender don't count.
+      const snowGift = (user.snowflakes || 0) - (state.me.snowflakes || 0);
+      if (snowGift > 0 && !state.snowPending && (user.snowCaught || 0) === (state.me.snowCaught || 0)) toast(t('🎁 Du hast ❄️ {n} Schneeflocken vom Nexora-Team bekommen!', { n: numberFmt.format(snowGift) }), 'winter');
       state.me = user;
       rememberAccount(state.token, user);
       renderMe();
@@ -1291,6 +1391,9 @@ function applyBootstrap(data) {
   state.ghostEvent = data.ghostEvent || null;
   state.friends = data.friends || { friends: [], incoming: [], outgoing: [] };
   state.halloweenOver = Boolean(data.halloweenOver);
+  state.winterShop = data.winterShop || null;
+  state.advent = data.advent || null;
+  state.winterOver = Boolean(data.winterOver);
   // After a reconnect the cache may be stale — drop it and refetch lazily.
   state.channels.clear();
   state.lastChannel = accountStore('lastChannel') || {};
@@ -2623,6 +2726,7 @@ function showProfile(userId, anchor) {
       <div class="handle">@${esc(u.username)} · ${STATUS_LABEL[st]}</div>
       ${ex ? `<div class="ex-badge">${esc(ex.badge)} · ${tierLabel(ex)}</div>` : ''}
       ${trophyBadge(u)}
+      ${window.snowBadge ? snowBadge(u) : ''}
       ${ghostBadge(u)}
       ${hub && rolesOf(hub, u.id).length ? `<div class="role-chips">${rolesOf(hub, u.id).map(roleChip).join('')}</div>` : ''}
       ${u.bio ? `<div class="bio">${esc(u.bio)}</div>` : '<div style="height:12px"></div>'}
@@ -3242,9 +3346,9 @@ function openSettings() {
       <div class="status-row">${['online', 'idle', 'dnd', 'invisible'].map((s) => `<button type="button" class="status-opt ${s === me.status ? 'sel' : ''}" data-s="${s}">${statusDot(s === 'invisible' ? 'offline' : s)}${STATUS_LABEL[s]}</button>`).join('')}</div>
       <div class="field"><span>${LANG === 'en' ? 'Language · Sprache' : 'Sprache · Language'}</span></div>
       <div class="lang-row">${LANGS.map((l) => `<button type="button" class="status-opt lang-opt ${l.id === LANG ? 'sel' : ''}" data-lang="${l.id}"><span class="flag">${l.flag}</span>${esc(l.name)}</button>`).join('')}</div>
-      ${ghostStats(me)}
+      ${window.winterStats ? winterStats(me) : ghostStats(me)}
       <label class="check-row"><input type="checkbox" name="notify" /><span>${t('Desktop-Benachrichtigungen bei Erwähnungen und DMs')} <em>${t('(auf diesem Gerät)')}</em></span></label>
-      <label class="check-row"><input type="checkbox" name="spooky" /><span>${t('Gruseleffekte: Fledermäuse, Nebel und Geister zum Fangen 👻')} <em>${t('(auf diesem Gerät)')}</em></span></label>
+      <label class="check-row"><input type="checkbox" name="spooky" /><span>${SEASON === 'winter' ? t('Wintereffekte: Schneefall, Polarlicht und Schneeflocken zum Fangen ❄️') : t('Gruseleffekte: Fledermäuse, Nebel und Geister zum Fangen 👻')} <em>${t('(auf diesem Gerät)')}</em></span></label>
       <button type="button" class="btn block" data-act="email">✉️ ${state.email ? t('E-Mail-Adresse ändern') : t('E-Mail-Adresse hinzufügen')}</button>
       <button type="button" class="btn block" data-act="password">🔑 ${t('Passwort ändern')}</button>
       <p class="form-error"></p>
@@ -3260,7 +3364,7 @@ function openSettings() {
   let status = me.status;
   const accessory = accessoryPicker(modal.querySelector('.acc-row'), me);
   const media = mediaPicker(modal.querySelector('.media-edit'), form.media, me);
-  modal.querySelector('[data-act=shop]').onclick = () => { close(); openShop(); };
+  modal.querySelector('[data-act=shop]').onclick = () => { close(); (window.openWinterShop || openShop)(); };
   form.spooky.checked = store('spooky') !== false;
   form.spooky.addEventListener('change', () => {
     store('spooky', form.spooky.checked);
@@ -3398,6 +3502,8 @@ function openPalette() {
 
   const all = () => {
     const out = [{ label: t('Meine Bots'), kind: t('Bots & Slash-Befehle'), ico: '🤖', go: () => openBotManager() },
+      ...(window.openAdvent ? [{ label: t('Adventskalender'), kind: t('Jeden Tag ein Türchen bis Heiligabend'), ico: '🎁', go: () => openAdvent() },
+        { label: t('Winter-Laden'), kind: t('Winter-Accessoires für Schneeflocken'), ico: '❄️', go: () => openWinterShop() }] : []),
       { label: t('Geister-Laden'), kind: SEASON === 'halloween' ? t('Halloween-Dekoration für Geister') : t('Endstand der Geisterjagd 2026'), ico: '👻', go: () => openShop() },
       { label: t('Freunde'), kind: t('Freunde & Anfragen'), ico: '👥', go: () => openHome() },
       { label: t('Nachrichten suchen'), kind: t('Suche im aktuellen Hub oder Chat'), ico: '🔎', go: () => openSearch() }];
@@ -4234,7 +4340,7 @@ async function checkVersion(serverVersion) {
   if (serverVersion && serverVersion !== running) {
     if (!input.value.trim() && !state.uploads.length && !$('.modal') && !state.editingId) return location.reload();
     if ($('.update-banner')) return;
-    const banner = h(`<div class="update-banner"><span>🎃 ${t('<b>{version}</b> ist da!', { version: esc(serverVersion) })}</span><button class="btn primary">${t('Jetzt laden')}</button></div>`);
+    const banner = h(`<div class="update-banner"><span>${SEASON_ICON} ${t('<b>{version}</b> ist da!', { version: esc(serverVersion) })}</span><button class="btn primary">${t('Jetzt laden')}</button></div>`);
     banner.querySelector('button').onclick = () => location.reload();
     document.body.append(banner);
     return;
@@ -4247,7 +4353,7 @@ function checkSeason(serverSeason) {
   if (!serverSeason || serverSeason === SEASON) return;
   if (!input.value.trim() && !state.uploads.length && !$('.modal') && !state.editingId) return location.reload();
   if ($('.update-banner')) return;
-  const banner = h(`<div class="update-banner"><span>${serverSeason === 'halloween' ? '🎃' : '✨'} ${t('Nexora hat einen neuen Look!')}</span><button class="btn primary">${t('Jetzt laden')}</button></div>`);
+  const banner = h(`<div class="update-banner"><span>${{ halloween: '🎃', winter: '❄️' }[serverSeason] || '✨'} ${t('Nexora hat einen neuen Look!')}</span><button class="btn primary">${t('Jetzt laden')}</button></div>`);
   banner.querySelector('button').onclick = () => location.reload();
   document.body.append(banner);
 }

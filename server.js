@@ -58,7 +58,46 @@ const LEADERBOARD_SIZE = 10;
 // The Halloween Edition 2026 ends with the night of October 31st: the ghost hunt stops, the
 // leaderboard is frozen, the top three keep a trophy for good and Nexora wears its normal look.
 const HALLOWEEN_END = Date.parse('2026-11-01T00:00:00+01:00');
-const SEASONS = ['halloween', 'normal'];
+const SEASONS = ['halloween', 'winter', 'normal'];
+// Winter Edition 2026 (V0.13.0): from December 1st until Epiphany (German time). Snowflakes
+// drift by and can be caught, the Winter-Laden takes them, and the Adventskalender opens one
+// door a day from December 1st to 24th. Missed doors can be opened later, until WINTER_END.
+const WINTER_START = Date.parse('2026-12-01T00:00:00+01:00');
+const WINTER_END = Date.parse('2027-01-07T00:00:00+01:00');
+const ADVENT_YEAR = 2026;
+const SNOW_COOLDOWN = 8_000;
+const MAX_GIFT_FLAKES = 1000;
+// The Winter-Laden: winter accessories bought with caught snowflakes, kept forever.
+const WINTER_SHOP = {
+  ohrenschuetzer: 30,
+  schal: 60,
+  lichterkette: 120,
+  eiskrone: 200,
+  polarlicht: 365,
+};
+// Sale in the Winter-Laden, like SHOP_DISCOUNT.
+const WINTER_SHOP_DISCOUNT = 0;
+const winterPrice = (item) => Math.ceil(WINTER_SHOP[item] * (1 - WINTER_SHOP_DISCOUNT));
+const winterShopView = () => ({
+  discount: WINTER_SHOP_DISCOUNT,
+  prices: Object.fromEntries(Object.keys(WINTER_SHOP).map((item) => [item, { price: winterPrice(item), regular: WINTER_SHOP[item] }])),
+});
+// What each door of the Adventskalender holds: snowflakes and, on four days, an accessory
+// that only comes from the calendar. The texts behind the doors live in the client (winter.js).
+const ADVENT = [
+  null,
+  { flakes: 10 }, { flakes: 10 }, { flakes: 15 }, { flakes: 10 }, { flakes: 15 },
+  { flakes: 20, item: 'zuckerstange' }, // 6: Nikolaus
+  { flakes: 10 }, { flakes: 15 }, { flakes: 10 }, { flakes: 15 }, { flakes: 20 },
+  { flakes: 20, item: 'lebkuchen' }, // 12
+  { flakes: 10 }, { flakes: 15 }, { flakes: 10 }, { flakes: 15 }, { flakes: 20 },
+  { flakes: 25, item: 'schneekugel' }, // 18
+  { flakes: 15 }, { flakes: 15 }, { flakes: 20 }, { flakes: 20 }, { flakes: 25 },
+  { flakes: 50, item: 'weihnachtsstern' }, // 24: Heiligabend
+];
+const ADVENT_ITEMS = new Set(ADVENT.filter((d) => d?.item).map((d) => d.item));
+// Items kept in user.owned: bought in a shop or found in the calendar.
+const OWNABLE = (item) => Object.hasOwn(SHOP, item) || Object.hasOwn(WINTER_SHOP, item) || ADVENT_ITEMS.has(item);
 // Hub roles (V0.9.0): what members with a role may do. "admin" includes everything.
 const PERMS = ['admin', 'manageHub', 'manageChannels', 'manageRoles', 'manageMessages', 'kick', 'ban'];
 const MAX_ROLES = 20;
@@ -73,10 +112,12 @@ const SEARCH_RESULTS = 25;
 // Done once when this version starts for the first time (db.release remembers it):
 // end the maintenance and put up the announcement for the release.
 const RELEASE = {
-  version: 'V0.12.0 Beta',
+  version: 'V0.13.0 Beta',
   endMaintenance: false,
-  announcement: '🖼️ **Neu in V0.12.0:** Eigene Profilbilder und Banner – auch animiert als GIF! Einfach in den Profil-Einstellungen auf Bild oder Banner tippen. Dazu läuft Nexora auf dem iPhone jetzt deutlich flüssiger.',
-}
+  announcement: '❄️ **Die Winter Edition 2026 ist da!** Öffne jeden Tag ein Türchen im Adventskalender (🎁 links in der Leiste), fang Schneeflocken und hol dir Winter-Accessoires im Winter-Laden. Frohe Adventszeit! 🎄',
+  // The look is chosen by date again (an earlier /saison normal would otherwise hide the winter look).
+  autoSeason: true,
+};
 const STARTED_AT = Date.now();
 // The newest changelog entry is the running version; clients compare it to reload on updates.
 const CHANGELOG = require('./changelog.json');
@@ -118,7 +159,7 @@ function mongoHint(err) {
 }
 
 function emptyDb() {
-  return { users: {}, sessions: {}, hubs: {}, dms: {}, messages: {}, bots: {}, announcement: null, team: [], audit: [], maintenance: null, retention: null, ghostEvent: null, release: null, season: null, halloweenFinal: null, reminders: [], ownerReset: null };
+  return { users: {}, sessions: {}, hubs: {}, dms: {}, messages: {}, bots: {}, announcement: null, team: [], audit: [], maintenance: null, retention: null, ghostEvent: null, release: null, season: null, halloweenFinal: null, winterFinal: null, reminders: [], ownerReset: null };
 }
 
 const db = emptyDb();
@@ -190,8 +231,8 @@ const mongoStore = {
   },
 
   async write() {
-    const { users, sessions, hubs, dms, bots, announcement, team, audit, maintenance, retention, ghostEvent, release, season, halloweenFinal, reminders, ownerReset } = db;
-    const docs = new Map([['meta', { data: { users, sessions, hubs, dms, bots, announcement, team, audit, maintenance, retention, ghostEvent, release, season, halloweenFinal, reminders, ownerReset } }]]);
+    const { users, sessions, hubs, dms, bots, announcement, team, audit, maintenance, retention, ghostEvent, release, season, halloweenFinal, winterFinal, reminders, ownerReset } = db;
+    const docs = new Map([['meta', { data: { users, sessions, hubs, dms, bots, announcement, team, audit, maintenance, retention, ghostEvent, release, season, halloweenFinal, winterFinal, reminders, ownerReset } }]]);
     for (const [channelId, list] of Object.entries(db.messages)) docs.set('ch:' + channelId, { list });
 
     const ops = [];
@@ -440,16 +481,39 @@ function hubTimeoutError(hub, userId) {
 }
 
 // ---------------------------------------------------------------------------
-// Seasons: the Halloween look until HALLOWEEN_END, then the normal one.
-// @nexora can force either with the helper's /saison.
+// Seasons: the Halloween look until HALLOWEEN_END, the winter look from WINTER_START to
+// WINTER_END, the normal one in between and afterwards. @nexora can force any with /saison.
 // ---------------------------------------------------------------------------
 
 function season() {
   if (SEASONS.includes(db.season)) return db.season;
-  return Date.now() < HALLOWEEN_END ? 'halloween' : 'normal';
+  const now = Date.now();
+  if (now < HALLOWEEN_END) return 'halloween';
+  return now >= WINTER_START && now < WINTER_END ? 'winter' : 'normal';
 }
 
 const halloweenOver = () => Boolean(db.halloweenFinal) || Date.now() >= HALLOWEEN_END;
+const winterOver = () => Date.now() >= WINTER_END;
+
+// Today's date in Germany, where the calendar doors open at midnight.
+const berlinDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
+function adventToday(now = Date.now()) {
+  const [y, m, d] = berlinDate.format(now).split('-').map(Number);
+  if (y !== ADVENT_YEAR || m !== 12) return y > ADVENT_YEAR || (y === ADVENT_YEAR && m > 12) ? 24 : 0;
+  return Math.min(d, 24);
+}
+// The doors that may be opened right now: up to today, and only while the winter lasts.
+const adventUnlocked = () => (winterOver() ? 0 : adventToday());
+const adventOpened = (u) => (Array.isArray(u.advent) ? u.advent.filter((d) => Number.isInteger(d) && d >= 1 && d <= 24) : []);
+const adventView = (u) => ({ opened: adventOpened(u), unlocked: adventUnlocked(), year: ADVENT_YEAR, rewards: ADVENT.slice(1), end: WINTER_END });
+
+// When the date moves the look (e.g. on December 1st or after Epiphany), every open tab follows.
+let lastSeason = null;
+function watchSeason() {
+  const now = season();
+  if (lastSeason && now !== lastSeason) io.emit('season', { season: now });
+  lastSeason = now;
+}
 
 // What happened on Nexora and who did it; the owner reads it in the admin panel.
 const MAX_AUDIT = 500;
@@ -464,6 +528,7 @@ function audit(byId, action, detail = '') {
 const ACCESSORIES = new Set([
   'sonnenbrille', 'kopfhoerer', 'partyhut', 'heiligenschein', 'blumenkranz', 'herzen', // basic, all year
   'kuerbis', 'hexenhut', 'geist', 'fledermaus', 'hoerner', 'spinne', 'katze', // Halloween Edition 2026
+  'weihnachtsmuetze', 'rentier', 'bommelmuetze', 'schneemann', // Winter Edition 2026
 ]);
 
 // The one account that owns the legendary Höllenfürst.
@@ -502,7 +567,7 @@ const owns = (u, item) => Boolean(u && !u.bot && Array.isArray(u.owned) && u.own
 function accessoryOf(value, user) {
   if (value === '' || value === null) return '';
   if (ACCESSORIES.has(value)) return value;
-  if (Object.hasOwn(SHOP, value)) return owns(user, value) ? value : undefined;
+  if (OWNABLE(value)) return owns(user, value) ? value : undefined;
   return EXCLUSIVE_ACCESSORIES[value]?.(user) ? value : undefined;
 }
 
@@ -534,8 +599,10 @@ function publicUser(u) {
     accessory: (u.accessory && accessoryOf(u.accessory, u)) || '',
     ghosts: u.ghosts || 0,
     ghostsCaught: u.ghostsCaught || 0,
-    owned: Array.isArray(u.owned) ? u.owned.filter((item) => Object.hasOwn(SHOP, item)) : [],
+    owned: Array.isArray(u.owned) ? u.owned.filter(OWNABLE) : [],
     trophy: u.trophy2026 || undefined, // 1–3: place in the ghost hunt 2026
+    snowflakes: u.snowflakes || 0,
+    snowCaught: u.snowCaught || 0,
     createdAt: u.createdAt,
     banned: u.banned ? true : undefined,
   };
@@ -630,6 +697,14 @@ function ensureLounge() {
     lounge.halloween2026 = true;
     if (!lounge.channels.some((c) => c.name === 'halloween')) {
       lounge.channels.splice(2, 0, newChannel('halloween', '🎃 Gruselgeschichten, Kostüme & Süßigkeiten'));
+    }
+    save();
+  }
+  // Winter Edition 2026: a cosy channel, added once (owners may delete it later).
+  if (!lounge.winter2026) {
+    lounge.winter2026 = true;
+    if (!lounge.channels.some((c) => c.name === 'winter')) {
+      lounge.channels.splice(2, 0, newChannel('winter', '❄️ Adventskalender, Plätzchenrezepte & Schneeballschlachten'));
     }
     save();
   }
@@ -806,19 +881,50 @@ app.use(express.json({ limit: '32kb' }));
 // client compares exactly the code it runs with the server.
 const INDEX_SOURCE = fs
   .readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8')
-  .replace(/(src|href)="\/(i18n|app|social|bots|admin|halloween)\.(js|css)"/g, `$1="/$2.$3?v=${encodeURIComponent(VERSION)}"`);
+  .replace(/(src|href)="\/(i18n|app|social|bots|admin|halloween|winter)\.(js|css)"/g, `$1="/$2.$3?v=${encodeURIComponent(VERSION)}"`);
 // The page also names its season. Outside Halloween the spooky files and decorations are left out.
-const INDEX_HTML = {
-  halloween: INDEX_SOURCE,
-  normal: INDEX_SOURCE
+const NORMAL_HTML = INDEX_SOURCE
     .replace(/^.*halloween\.(css|js).*\n/gm, '')
     .replace(/^.*class="hw-(moon|web|fog|bat|badge|countdown)[^"]*".*\n/gm, '')
     .replace(/<div class="hw-logo-wrap">(<div class="logo-mark big"><span>N<\/span><\/div>)<span id="hw-hero-pumpkin"><\/span><\/div>/, '$1')
     .replace(/<link rel="icon" href="data:[^"]*" \/>/, '<link rel="icon" href="/icons/nexora.svg" />')
     .replace('<title>Nexora · Halloween Edition 2026</title>', '<title>Nexora</title>')
     .replace('Deine Crew. Deine Hubs. Jetzt mit Gänsehaut.', 'Deine Crew. Deine Hubs. Dein Ort.')
-    .replace('<li><span>🎃</span> Gruselige Accessoires für dein Profil</li>', '<li><span>✨</span> Animierte Accessoires für dein Profil</li>'),
-};
+    .replace('<li><span>🎃</span> Gruselige Accessoires für dein Profil</li>', '<li><span>✨</span> Animierte Accessoires für dein Profil</li>');
+// Winter: the normal page plus the winter files and the winter sky (aurora, stars, snowy hills).
+// A row of snowy pines along the bottom, in clusters, built once from a fixed pattern.
+const PINES = (() => {
+  const spots = [[30, 0.9], [70, 1.25], [112, 0.8], [250, 0.7], [290, 1.05], [520, 0.75], [560, 1.15], [600, 0.85],
+    [860, 0.7], [900, 1.0], [1110, 0.8], [1150, 1.3], [1195, 0.95], [1330, 0.75], [1370, 1.1], [1410, 0.85]];
+  return spots.map(([x, k]) => {
+    const w = 26 * k;
+    const r = (n) => Math.round(n * 10) / 10;
+    const tier = (top, half, bottom) => `M${x} ${r(top)}L${r(x + half)} ${r(bottom)}H${r(x - half)}Z`;
+    return [tier(200 - 150 * k, w * 0.55, 200 - 95 * k), tier(200 - 120 * k, w * 0.8, 200 - 55 * k), tier(200 - 85 * k, w, 200 - 14 * k),
+      `M${r(x - 3 * k)} ${r(200 - 14 * k)}h${r(6 * k)}V200h${r(-6 * k)}Z`].join('');
+  }).join('');
+})();
+const WINTER_SKY = `    <div class="wt-sky"></div>
+    <div class="wt-aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <div class="wt-stars"></div>
+    <div class="wt-moon"></div>
+    <svg class="wt-hills" viewBox="0 0 1440 260" preserveAspectRatio="none"><path class="far" d="M0 150q180-70 380-30t420-20 360-10 280 30v140H0z"/><path class="near" d="M0 200q240-60 520-20t520-10 400 0v90H0z"/></svg>
+    <svg class="wt-trees" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice"><path class="pines" d="${PINES}"/></svg>
+    <canvas class="wt-snow" id="wt-snow"></canvas>
+    <svg class="wt-lights" viewBox="0 0 1440 70" preserveAspectRatio="none"><path class="wire" d="M0 6q90 44 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0"/></svg>
+`;
+const WINTER_HTML = NORMAL_HTML
+  .replace(/(<link rel="stylesheet" href="\/app\.css[^>]*>)/, `$1\n  <link rel="stylesheet" href="/winter.css?v=${encodeURIComponent(VERSION)}" />`)
+  .replace(/(<script src="\/admin\.js[^>]*><\/script>)/, `$1\n  <script src="/winter.js?v=${encodeURIComponent(VERSION)}"></script>`)
+  .replace('<div class="grid"></div>\n', `<div class="grid"></div>\n${WINTER_SKY}`)
+  .replace(/<div class="logo-mark big"><span>N<\/span><\/div>(\s*<h1 class="brand">)/, '<div class="wt-logo-wrap"><div class="logo-mark big"><span>N</span></div><span id="wt-hero-tree"></span></div>$1')
+  .replace('Deine Crew. Deine Hubs. Dein Ort.', 'Deine Crew. Deine Hubs. Jetzt mit Schneegestöber.')
+  .replace(/(<p class="tagline">[^<]*<\/p>)/, '$1\n      <span class="wt-badge">❄️ Winter Edition 2026</span>\n      <span class="wt-countdown" id="wt-countdown"></span>')
+  .replace('<li><span>✨</span> Animierte Accessoires für dein Profil</li>', '<li><span>🎁</span> Adventskalender mit 24 Türchen</li>\n        <li><span>❄️</span> Winterliche Accessoires für dein Profil</li>')
+  .replace('<link rel="icon" href="/icons/nexora.svg" />', `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g stroke="#bfe9ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 3v34M5 11.5l30 17M5 28.5l30-17"/><path d="m15 6 5 4 5-4M15 34l5-4 5 4M5.5 17.5l6-2-1-6M34.5 22.5l-6 2 1 6M5.5 22.5l6 2-1 6M34.5 17.5l-6-2 1-6"/></g></svg>')}" />`)
+  .replace('<title>Nexora</title>', '<title>Nexora · Winter Edition 2026</title>')
+  .replace('content="#0a0610"', 'content="#050b1a"');
+const INDEX_HTML = { halloween: INDEX_SOURCE, normal: NORMAL_HTML, winter: WINTER_HTML };
 for (const key of SEASONS) {
   INDEX_HTML[key] = INDEX_HTML[key].replace('<head>', `<head>\n  <meta name="nexora-version" content="${VERSION}" />\n  <meta name="nexora-season" content="${key}" />`);
 }
@@ -834,7 +940,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 app.get('/api/version', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ version: VERSION, season: season(), desktop: { version: DESKTOP_VERSION }, changelog: CHANGELOG, ghostEvent: ghostEvent() });
+  res.json({ version: VERSION, season: season(), desktop: { version: DESKTOP_VERSION }, changelog: CHANGELOG, ghostEvent: ghostEvent(), winter: { start: WINTER_START, end: WINTER_END } });
 });
 
 // /download/windows, /download/mac, /download/linux → the newest installer on GitHub.
@@ -1442,12 +1548,50 @@ function finishHalloween() {
   io.emit('season', { season: season() });
 }
 
+// ---------------------------------------------------------------------------
+// Winter Edition 2026: snowflake leaderboard, freezing it after Epiphany.
+// ---------------------------------------------------------------------------
+
+const snowRanked = (filter = () => true) => Object.values(db.users)
+  .filter((u) => !u.bot && (u.snowCaught || 0) > 0 && filter(u))
+  .sort((a, b) => (b.snowCaught || 0) - (a.snowCaught || 0) || a.createdAt - b.createdAt);
+
+function snowLeaderboard(viewerId) {
+  const catchers = snowRanked((u) => !hiddenFrom(u, viewerId));
+  const rank = catchers.findIndex((u) => u.id === viewerId);
+  const final = db.winterFinal;
+  const top = final
+    ? final.top.filter((e) => db.users[e.userId] && !hiddenFrom(db.users[e.userId], viewerId)).map((e) => ({ user: publicUser(db.users[e.userId]), caught: e.caught }))
+    : catchers.slice(0, LEADERBOARD_SIZE).map((u) => ({ user: publicUser(u), caught: u.snowCaught || 0 }));
+  return { top, rank: rank < 0 ? null : rank + 1, final: final ? { at: final.at, catchers: final.catchers, total: final.total } : null };
+}
+
+// Runs once after WINTER_END: freezes the snowflake leaderboard and says thank you.
+function finishWinter() {
+  if (db.winterFinal || !winterOver()) return;
+  const catchers = snowRanked((u) => !u.banned);
+  db.winterFinal = {
+    at: Date.now(),
+    top: catchers.slice(0, LEADERBOARD_SIZE).map((u) => ({ userId: u.id, caught: u.snowCaught || 0 })),
+    catchers: catchers.length,
+    total: catchers.reduce((sum, u) => sum + (u.snowCaught || 0), 0),
+  };
+  const podium = catchers.slice(0, 3).map((u, i) => `${MEDALS[i]} @${u.username}`).join(' · ');
+  setAnnouncement(`❄️ **Die Winter Edition 2026 ist vorbei!** ${podium ? `${podium} – ` : ''}danke fürs Mitfeiern! Deine Winter-Accessoires bleiben dir für immer. ⛄`);
+  audit(null, 'winterFinal', podium || 'ohne Gewinner');
+  console.log('[nexora] Winter Edition beendet: Schneeflocken-Bestenliste eingefroren');
+}
+
 // Runs once per release, at the first start of RELEASE.version (see RELEASE).
 function applyRelease() {
   if (RELEASE.version !== VERSION || db.release === VERSION) return;
   db.release = VERSION;
   const owner = findUserByName(OWNER_USERNAME);
   if (RELEASE.endMaintenance && db.maintenance) setMaintenance(false, '', owner?.id);
+  if (RELEASE.autoSeason && db.season) {
+    db.season = null;
+    audit(owner?.id, 'season', `auto (${VERSION})`);
+  }
   if (RELEASE.announcement) {
     setAnnouncement(RELEASE.announcement);
     audit(owner?.id, 'announce', `${RELEASE.announcement.slice(0, 120)} (${VERSION})`);
@@ -1739,7 +1883,7 @@ const canModerate = (name) => !moderatable(userByMention(name)).error;
 const validPurge = (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= MAX_PURGE;
 const isOff = (text) => /^(aus|off|ende|stop)$/i.test(String(text || '').trim());
 
-const HELPER_GROUPS = ['Moderation', 'Hub', 'Kanal', 'Nexora', 'Werkzeuge', 'Spaß', 'Halloween', 'Helper'];
+const HELPER_GROUPS = ['Moderation', 'Hub', 'Kanal', 'Nexora', 'Werkzeuge', 'Spaß', 'Winter', 'Halloween', 'Helper'];
 
 // "2 Std. 5 Min.": the time left until a timestamp.
 const leftText = (until) => uptimeText(Math.max(0, (until - Date.now()) / 1000));
@@ -2344,6 +2488,53 @@ const HELPER_COMMANDS = [
     },
   },
   {
+    name: 'schneeflocken',
+    group: 'Winter',
+    description: `Schenkt jemandem Schneeflocken für den Winter-Laden (max. ${MAX_GIFT_FLAKES})`,
+    options: [option('nutzer', 'Wer die Schneeflocken bekommt', true), option('anzahl', `Wie viele (1–${MAX_GIFT_FLAKES})`, true)],
+    run: ({ invoker, options }) => {
+      const target = userByMention(options.nutzer);
+      if (!target || target.bot) return { ephemeral: ['Benutzer nicht gefunden.'] };
+      const count = Number(options.anzahl);
+      if (!Number.isInteger(count) || count < 1 || count > MAX_GIFT_FLAKES) return { ephemeral: [`Bitte eine Zahl von 1 bis ${MAX_GIFT_FLAKES}.`] };
+      target.snowflakes = (target.snowflakes || 0) + count;
+      save();
+      broadcastToVisible(target.id, 'user:update', publicUser(target));
+      audit(invoker.id, 'snowGift', `@${target.username} +${count}`);
+      return { public: [`🎁 **@${target.username}** bekommt ❄️ ${numberFmt.format(count)} Schneeflocken vom Nexora-Team – viel Spaß im Winter-Laden!`] };
+    },
+  },
+  {
+    name: 'advent',
+    group: 'Winter',
+    description: 'Adventskalender: welches Türchen heute dran ist und wie viele schon offen sind',
+    options: [],
+    run: () => {
+      const today = adventUnlocked();
+      const humans = Object.values(db.users).filter((u) => !u.bot && !u.system);
+      const opened = humans.reduce((sum, u) => sum + adventOpened(u).length, 0);
+      const todays = today ? humans.filter((u) => adventOpened(u).includes(today)).length : 0;
+      return {
+        ephemeral: [[
+          today ? `🎁 Heute ist **Türchen ${today}** dran – ${numberFmt.format(todays)} ${todays === 1 ? 'Person hat' : 'Leute haben'} es schon geöffnet.` : winterOver() ? '🎁 Der Adventskalender ist vorbei.' : '🎁 Der Adventskalender startet am 1. Dezember.',
+          `Insgesamt ${numberFmt.format(opened)} Türchen geöffnet · ❄️ ${numberFmt.format(humans.reduce((sum, u) => sum + (u.snowCaught || 0), 0))} Schneeflocken gefangen.`,
+        ].join('\n')],
+      };
+    },
+  },
+  {
+    name: 'schneebestenliste',
+    group: 'Winter',
+    description: `Die ${LEADERBOARD_SIZE} besten Schneeflocken-Fänger:innen`,
+    options: [],
+    run: ({ invoker }) => {
+      const { top } = snowLeaderboard(invoker.id);
+      if (!top.length) return { ephemeral: ['Noch hat niemand eine Schneeflocke gefangen.'] };
+      const rows = top.map((e, i) => `${MEDALS[i] || `${i + 1}.`} **${e.user.displayName}** @${e.user.username} · ❄️ ${numberFmt.format(e.caught)}`);
+      return { ephemeral: [['🏆 **Schneeflocken-Bestenliste**', ...rows].join('\n')] };
+    },
+  },
+  {
     name: 'bestenliste',
     group: 'Halloween',
     description: `Die ${LEADERBOARD_SIZE} besten Geisterjäger:innen`,
@@ -2564,23 +2755,25 @@ const HELPER_COMMANDS = [
   {
     name: 'saison',
     group: 'Nexora',
-    description: 'Zeigt oder wechselt den Look: halloween, normal oder auto',
-    options: [option('modus', 'halloween, normal oder auto – ohne: Status')],
+    description: 'Zeigt oder wechselt den Look: winter, halloween, normal oder auto',
+    options: [option('modus', 'winter, halloween, normal oder auto – ohne: Status')],
     run: ({ invoker, options }) => {
       const mode = String(options.modus || '').toLowerCase();
-      const now = season() === 'halloween' ? '🎃 Halloween' : '✨ normal';
+      const LOOKS = { winter: '❄️ Winter', halloween: '🎃 Halloween', normal: '✨ normal' };
+      const now = LOOKS[season()];
       if (!mode) {
         return {
           ephemeral: [[
             `🗓️ Gerade: **${now}** (${SEASONS.includes(db.season) ? 'fest eingestellt' : 'automatisch'})`,
-            halloweenOver() ? `Das Halloween-Finale war am ${stampFmt.format(db.halloweenFinal?.at || HALLOWEEN_END)} – die Bestenliste ist eingefroren.` : `Das Halloween-Finale endet ${stampFmt.format(HALLOWEEN_END)} (noch ${leftText(HALLOWEEN_END)}); danach wechselt Nexora von selbst zum normalen Look.`,
-            'Wechseln mit `/saison halloween`, `/saison normal` oder zurück mit `/saison auto`.',
+            winterOver() ? `Die Winter Edition endete ${stampFmt.format(WINTER_END)}.` : `Die Winter Edition läuft automatisch von ${stampFmt.format(WINTER_START)} bis ${stampFmt.format(WINTER_END)}${Date.now() >= WINTER_START ? ` (noch ${leftText(WINTER_END)})` : ''}; danach wechselt Nexora von selbst zum normalen Look.`,
+            'Wechseln mit `/saison winter`, `/saison halloween`, `/saison normal` oder zurück mit `/saison auto`.',
           ].join('\n')],
         };
       }
-      if (!['halloween', 'normal', 'auto'].includes(mode)) return { ephemeral: ['Möglich: `halloween`, `normal` oder `auto`.'] };
+      if (!['winter', 'halloween', 'normal', 'auto'].includes(mode)) return { ephemeral: ['Möglich: `winter`, `halloween`, `normal` oder `auto`.'] };
       setSeason(mode === 'auto' ? null : mode, invoker.id);
-      return { ephemeral: [`🗓️ Look ist jetzt **${season() === 'halloween' ? '🎃 Halloween' : '✨ normal'}**${mode === 'auto' ? ' (automatisch)' : ''}. Alle Geräte laden gleich neu.`] };
+      lastSeason = season();
+      return { ephemeral: [`🗓️ Look ist jetzt **${LOOKS[season()]}**${mode === 'auto' ? ' (automatisch)' : ''}. Alle Geräte laden gleich neu.`] };
     },
   },
   // ----- V0.9.0: tools -----
@@ -2734,6 +2927,9 @@ io.on('connection', (socket) => {
       friends: friendsView(userId),
       ghostEvent: ghostEvent(),
       shop: shopView(),
+      winterShop: winterShopView(),
+      advent: adventView(me()),
+      winterOver: winterOver(),
       me: publicUser(me()),
       email: me().email || '', // only for the account itself, never in publicUser
       hubs: Object.values(db.hubs).filter((h) => h.members.includes(userId)).map(hubView),
@@ -3930,6 +4126,61 @@ io.on('connection', (socket) => {
     return { user: publicUser(user) };
   });
 
+  // ----- Winter Edition 2026 -----
+  // Snowflakes drift by every 20–60 seconds; faster catches are ignored, like the ghosts.
+  let lastFlake = 0;
+  const snowState = (user) => ({ snowflakes: user.snowflakes || 0, snowCaught: user.snowCaught || 0 });
+  on('winter:flake', ({ star }) => {
+    const user = me();
+    if (user.bot || winterOver() || season() !== 'winter') return { ...snowState(user), over: winterOver() };
+    const now = Date.now();
+    if (now - lastFlake >= SNOW_COOLDOWN) {
+      lastFlake = now;
+      const value = star ? 3 : 1;
+      user.snowflakes = (user.snowflakes || 0) + value;
+      user.snowCaught = (user.snowCaught || 0) + value;
+      save();
+    }
+    return snowState(user);
+  });
+
+  on('winter:leaderboard', () => snowLeaderboard(userId));
+
+  // Winter-Laden: like the Geister-Laden, paid with snowflakes.
+  on('winter:buy', ({ item }) => {
+    const user = me();
+    if (user.bot || typeof item !== 'string' || !Object.hasOwn(WINTER_SHOP, item)) return { error: 'Dieses Accessoire gibt es im Winter-Laden nicht.' };
+    if (owns(user, item)) return { error: 'Dieses Accessoire gehört dir schon.' };
+    const price = winterPrice(item);
+    if ((user.snowflakes || 0) < price) return { error: 'Dafür hast du nicht genug Schneeflocken.' };
+    user.snowflakes = (user.snowflakes || 0) - price;
+    user.owned = [...(Array.isArray(user.owned) ? user.owned : []), item];
+    user.accessory = item;
+    save();
+    broadcastToVisible(userId, 'user:update', publicUser(user));
+    return { user: publicUser(user) };
+  });
+
+  // Adventskalender: one door a day from December 1st; missed ones can be opened later.
+  on('advent:open', ({ day }) => {
+    const user = me();
+    if (user.bot) return { error: 'Bots haben keinen Adventskalender.' };
+    if (!Number.isInteger(day) || day < 1 || day > 24) return { error: 'Dieses Türchen gibt es nicht.' };
+    if (winterOver()) return { error: 'Der Adventskalender ist vorbei.' };
+    if (day > adventToday()) return { error: 'Dieses Türchen ist noch zu – nicht schummeln! 🎄' };
+    const opened = adventOpened(user);
+    if (opened.includes(day)) return { error: 'Dieses Türchen hast du schon geöffnet.' };
+    const reward = ADVENT[day];
+    user.advent = [...opened, day];
+    user.snowflakes = (user.snowflakes || 0) + reward.flakes;
+    if (reward.item && !owns(user, reward.item)) user.owned = [...(Array.isArray(user.owned) ? user.owned : []), reward.item];
+    save();
+    broadcastToVisible(userId, 'user:update', publicUser(user));
+    return { day, flakes: reward.flakes, item: reward.item || null, user: publicUser(user), advent: adventView(user) };
+  });
+
+  on('advent:state', () => adventView(me()));
+
   socket.on('disconnect', () => {
     voiceLeave(socket);
     const count = (online.get(userId) || 1) - 1;
@@ -3968,6 +4219,12 @@ async function main() {
   applyOwnerReset();
   finishHalloween();
   setInterval(finishHalloween, 30_000);
+  finishWinter();
+  watchSeason();
+  setInterval(() => {
+    finishWinter();
+    watchSeason();
+  }, 30_000);
   setInterval(deliverReminders, 15_000);
   pruneMessages();
   setInterval(pruneMessages, 60 * 60 * 1000);

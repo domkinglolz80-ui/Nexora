@@ -138,6 +138,42 @@ Der Server prüft jeden Kauf (Preis, Kontostand, schon gekauft) und lässt gekau
 
 Die Effekte lassen sich pro Gerät in den Profil-Einstellungen abschalten, bei „Bewegung reduzieren“ im System sind alle Animationen aus. Das saisonale Design steckt in `public/halloween.css` und `public/halloween.js` (plus Mond, Fledermäuse und Login-Texte in `public/index.html`). Ab V0.9.0 nimmt der Server sie nach Halloween von selbst heraus (die Seite wird ohne Mond, Fledermäuse, Kürbisse und Halloween-Texte ausgeliefert) – die Accessoires sind fester Teil der Profile und bleiben erhalten.
 
+## Winter Edition 2026 (ab V0.13.0 Beta)
+
+Vom **1. Dezember 2026 bis 6. Januar 2027** (deutsche Zeit, `WINTER_START`/`WINTER_END` in `server.js`) trägt Nexora von selbst den Winter-Look; danach wechseln alle Geräte zurück zum normalen Look. `@nexora` kann mit `/saison winter|halloween|normal|auto` jederzeit umschalten. Beim ersten Start von V0.13.0 wird ein früher fest eingestellter Look einmal auf `auto` zurückgesetzt (`RELEASE.autoSeason`), damit der Winter auch wirklich erscheint.
+
+**Look** – Polarlicht, funkelnde Sterne und Mond, verschneite Hügel mit Tannen, eine blinkende Lichterkette am oberen Rand und Schneefall (ein Canvas, das auf Handys mit weniger Flocken läuft und pausiert, wenn der Tab nicht sichtbar ist). Splash und Login zeigen einen geschmückten Weihnachtsbaum und den Countdown bis Heiligabend.
+
+**Adventskalender** – das Geschenk-Symbol in der Hub-Leiste (mit rotem Punkt, solange das heutige Türchen zu ist), die Schnellsuche oder die Karte in den Profil-Einstellungen öffnen den Kalender mit 24 Türchen in gemischter Reihenfolge. Ab Mitternacht (deutsche Zeit) geht jeden Tag ein Türchen auf; der Server prüft das Datum, frühere Türchen lassen sich bis zum 6. Januar nachholen. Hinter jedem Türchen stecken ein kleiner Text und Schneeflocken (`ADVENT` in `server.js`), hinter vier Türchen zusätzlich ein Accessoire, das es nur im Kalender gibt:
+
+| Türchen | Belohnung                                                              |
+| ------- | ---------------------------------------------------------------------- |
+| 6       | ❄️ 20 + 🍬 Zuckerstange                                                 |
+| 12      | ❄️ 20 + 🍪 Lebkuchenmann (winkt)                                        |
+| 18      | ❄️ 25 + 🔮 Schneekugel mit Mini-Schneegestöber                          |
+| 24      | ❄️ 50 + ⭐ Weihnachtsstern: goldener Stern, Ring, leuchtender Name, Abzeichen und Profilkarte mit Winterdorf |
+| sonst   | ❄️ 10–25                                                                |
+
+**Schneeflocken fangen** – alle 30–70 Sekunden (an Heiligabend alle 14–32) rieselt eine große Schneeflocke über den Bildschirm. Antippen fängt sie. Jede achte ist ein **Glitzerstern**, der dreifach zählt (an Heiligabend jede zweite). Ränge: Schneeflöckchen (1), Flockenfänger:in (10), Wintermeister:in (24), Frostfürst:in (50), Legende des Winters (100).
+
+**Winter-Laden** – das Schneeflocken-Symbol in der Leiste. Bezahlt wird mit Schneeflocken (`WINTER_SHOP`, Rabatt über `WINTER_SHOP_DISCOUNT`), darunter steht die Schneeflocken-Bestenliste:
+
+| Accessoire              | Preis  | Stufe    |
+| ----------------------- | ------ | -------- |
+| 🎧 Kuschel-Ohrenschützer | ❄️ 30  | Frostig  |
+| 🧣 Strickschal           | ❄️ 60  | Frostig  |
+| 💡 Lichterkette          | ❄️ 120 | Funkelnd |
+| 👑 Eiskrone              | ❄️ 200 | Eisig    |
+| 🌌 Polarlicht-Herrscher  | ❄️ 365 | Mythisch |
+
+Dazu gibt es vier Winter-Accessoires **gratis für alle**: Weihnachtsmütze, Rentiergeweih, Bommelmütze und kleiner Schneemann. Alle Accessoires bleiben nach dem Winter erhalten.
+
+**Helper-Befehle für `@nexora`** – `/advent` (heutiges Türchen und Statistik), `/schneeflocken @nutzer anzahl` (verschenken), `/schneebestenliste`. Nach dem 6. Januar friert der Server die Schneeflocken-Bestenliste ein und setzt eine Dankes-Ankündigung.
+
+**Schneegestöber** – „Frohe Weihnachten“, „Merry Christmas“, „Ho ho ho“ oder „Schneeballschlacht“ im Chat lassen Flocken und Sterne regnen. In der Lounge gibt es den neuen Kanal `#winter`.
+
+Der Winter-Look steckt in `public/winter.css` und `public/winter.js`; der Server fügt sie samt Himmel nur in der Wintersaison in die Seite ein. Die Accessoires stehen in `public/app.js` und `public/app.css`. Die Effekte lassen sich in den Profil-Einstellungen pro Gerät abschalten.
+
 ## Sprachen
 
 Nexora gibt es auf **Deutsch** und **Englisch**. Beim ersten Besuch richtet sich die Sprache nach dem Browser; ändern lässt sie sich oben auf der Login-Seite oder in den Profil-Einstellungen unter „Sprache · Language“ (gespeichert pro Gerät).
@@ -457,6 +493,8 @@ public/app.js      Client-Logik
 public/social.js   Rollen, Moderation, Pins, Threads, Suche und Freunde (ab V0.9.0)
 public/bots.js     Bots verwalten, Befehle und Skripte bearbeiten
 public/admin.js    Admin-Panel
+public/winter.css  Winter-Look (nur Dezember bis Dreikönig)
+public/winter.js   Schneefall, Schneeflocken fangen, Adventskalender, Winter-Laden
 desktop/           Desktop-App (Electron): Fenster, Verbindungsseite, Installer-Einstellungen
 ```
 
